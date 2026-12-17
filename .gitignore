@@ -1,0 +1,33 @@
+node_modules/
+**/node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+uploads/*
+!uploads/.gitkeep
+playwright-report/
+test-results/
+
+# Build and generated files
+build/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local data and backups
+backups/
+data/
+
+# Private keys and archives
+*.pem
+*.key
+*.zip
+
+# Editor and compiler-generated files
+*.backup.*
+*.tsbuildinfo

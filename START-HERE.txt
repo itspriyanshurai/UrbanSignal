@@ -1,0 +1,34 @@
+URBANSIGNAL — START HERE
+
+1. Install Node.js 22 LTS and Docker Desktop.
+2. Extract this ZIP.
+3. Open the UrbanSignal folder in VS Code.
+4. Open the VS Code terminal at the project root.
+5. Copy the environment template:
+     Copy-Item .env.example .env
+6. Generate a JWT secret:
+     node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
+   Put the generated value in JWT_SECRET in .env. Do not share it or commit .env.
+7. Start MongoDB:
+     docker compose up -d mongo
+8. Install packages:
+     npm install
+9. Start the API and web app:
+     npm run dev
+10. In a second terminal, seed sample reports:
+     npm run seed --workspace backend
+11. Open http://localhost:5173
+
+Demo citizen account after seeding:
+  Email: demo@urbansignal.local
+  Password: DemoPass!2026
+
+To make a registered account a moderator locally (only after registering it):
+  npm run promote --workspace backend -- your-email@example.com moderator
+
+To make a registered account an admin locally:
+  npm run promote --workspace backend -- your-email@example.com admin
+
+Never use the demo credentials or local role-promotion command as an exposed production admin workflow.
+
+This release is an MVP foundation, not a production emergency alert service. It uses synthetic seed data. Community reports are not official emergency instructions.

@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: UrbanSignal API
+  version: 0.1.0
+  description: Community incident reporting and public information API. Community reports are not official emergency instructions.
+servers:
+  - url: http://localhost:5000/api
+paths:
+  /health:
+    get:
+      summary: API health
+      responses:
+        '200': { description: Service status }
+  /auth/register:
+    post:
+      summary: Register a citizen account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 80 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 10 }
+                homeCity: { type: string }
+      responses:
+        '201': { description: Citizen account created }
+        '400': { description: Validation error }
+        '409': { description: Email already registered }
+  /auth/login:
+    post:
+      summary: Authenticate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: JWT and user profile }
+        '401': { description: Invalid credentials }
+  /auth/me:
+    get:
+      summary: Current authenticated user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Current user }
+        '401': { description: Authentication required }
+  /incidents:
+    get:
+      summary: List public incidents
+      parameters:
+        - { in: query, name: page, schema: { type: integer, minimum: 1 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: status, schema: { type: string } }
+      responses:
+        '200': { description: Paginated incident results }
+    post:
+      summary: Submit a community incident report
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, description, category, locationLabel, city]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                category: { type: string }
+                severity: { type: string, enum: [low, moderate, high, critical] }
+                locationLabel: { type: string }
+                city: { type: string }
+                longitude: { type: number }
+                latitude: { type: number }
+                image: { type: string, format: binary }
+      responses:
+        '201': { description: Community report created }
+        '401': { description: Authentication required }
+  /incidents/stats/overview:
+    get:
+      summary: Incident overview statistics
+      responses:
+        '200': { description: Aggregate counts and category distribution }
+  /incidents/{id}:
+    get:
+      summary: Get incident details
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Incident details }
+        '404': { description: Incident not found }
+  /incidents/{id}/status:
+    patch:
+      summary: Moderate an incident
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [reported, under_review, verified, resolved, rejected] }
+                verification: { type: string, enum: [community, corroborated, official] }
+                moderatorNote: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: Incident updated }
+        '403': { description: Insufficient role }
+        '404': { description: Incident not found }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

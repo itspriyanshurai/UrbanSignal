@@ -1,0 +1,40 @@
+import { useQuery } from '@tanstack/react-query';
+import { Activity, ArrowRight, ArrowUpRight, MapPin, Radio, ShieldCheck, TrendingUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { api } from '../lib/api';
+import type { Incident } from '../types';
+import IncidentCard from '../components/IncidentCard';
+import SectionTitle from '../components/SectionTitle';
+
+const chartData = [{day:'Mon',reports:18},{day:'Tue',reports:24},{day:'Wed',reports:16},{day:'Thu',reports:32},{day:'Fri',reports:27},{day:'Sat',reports:41},{day:'Sun',reports:35}];
+const fallbackStats = { total: 1284, active: 42, verified: 816, resolved: 426, byCategory: [] };
+const fallbackIncidents: Incident[] = [
+  {_id:'demo-1',title:'Heavy waterlogging reported near FC Road',description:'Residents have reported significant waterlogging after heavy rainfall. Please use alternate routes and follow official advisories.',category:'Water & Flooding',severity:'high',status:'reported',verification:'community',location:{label:'Deccan Gymkhana',city:'Pune',coordinates:[73.841,18.519]},createdAt:new Date(Date.now()-1000*60*8).toISOString(),corroborationCount:8,reportedBy:{name:'Community member',role:'citizen'}},
+  {_id:'demo-2',title:'Traffic disruption near University Circle',description:'Slow-moving traffic and a temporary road obstruction have been reported by commuters.',category:'Transport',severity:'moderate',status:'under_review',verification:'community',location:{label:'University Circle',city:'Pune',coordinates:[73.827,18.552]},createdAt:new Date(Date.now()-1000*60*24).toISOString(),corroborationCount:4},
+  {_id:'demo-3',title:'Power interruption in Aundh locality',description:'Multiple residents report a local electricity interruption. Restoration timing has not been confirmed.',category:'Power & Utilities',severity:'moderate',status:'reported',verification:'community',location:{label:'Aundh',city:'Pune',coordinates:[73.807,18.56]},createdAt:new Date(Date.now()-1000*60*54).toISOString(),corroborationCount:11}
+];
+export default function Dashboard() {
+  const {data:statsData} = useQuery({queryKey:['stats'],queryFn:async()=> (await api.get('/incidents/stats/overview')).data.stats, retry:false});
+  const {data:incidentData} = useQuery({queryKey:['incidents','dashboard'],queryFn:async()=> (await api.get('/incidents?limit=3')).data.items as Incident[], retry:false});
+  const stats = statsData || fallbackStats;
+  const incidents = incidentData?.length ? incidentData : fallbackIncidents;
+  const isDemo = !statsData || !incidentData?.length;
+  return <div className="page-stack">
+    <div className="welcome-strip"><div className="welcome-icon"><Radio size={19}/></div><div><b>Good evening, Pune.</b><span>Your city is connected. Here's what's happening around you.</span></div><div className="welcome-live"><i/> LIVE NETWORK</div></div>
+    <SectionTitle eyebrow="THURSDAY · 17 DECEMBER 2026" title="City overview" description="A real-time snapshot of community activity and public safety across Pune." action={<Link to="/report" className="button button-primary"><span className="button-plus">＋</span> Report an incident</Link>}/>
+    {isDemo && <div className="demo-banner"><span><i/> DEMO PREVIEW</span> Showing sample Pune activity. Connect the API and database to load live community reports.</div>}
+    <div className="metric-grid">
+      <div className="metric-card metric-highlight"><div className="metric-top"><span className="metric-icon"><Radio size={17}/></span><span className="metric-trend"><TrendingUp size={13}/> Live</span></div><div className="metric-value">{stats.active.toLocaleString('en-IN')}</div><div className="metric-label">Active incidents</div><div className="metric-foot">Reports currently in progress</div></div>
+      <div className="metric-card"><div className="metric-top"><span className="metric-icon mint"><ShieldCheck size={17}/></span><span className="metric-neutral">Community trust</span></div><div className="metric-value">{stats.verified.toLocaleString('en-IN')}</div><div className="metric-label">Verified reports</div><div className="metric-foot">Reviewed and corroborated reports</div></div>
+      <div className="metric-card"><div className="metric-top"><span className="metric-icon violet"><MapPin size={17}/></span><span className="metric-neutral">All categories</span></div><div className="metric-value">{stats.total.toLocaleString('en-IN')}</div><div className="metric-label">Total community reports</div><div className="metric-foot">Across the monitored city</div></div>
+      <div className="metric-card"><div className="metric-top"><span className="metric-icon amber"><ShieldCheck size={17}/></span><span className="metric-neutral">Resolved</span></div><div className="metric-value">{stats.resolved.toLocaleString('en-IN')}</div><div className="metric-label">Resolved incidents</div><div className="metric-foot">Marked as resolved by reviewers</div></div>
+    </div>
+    <div className="dashboard-grid">
+      <section className="panel trend-panel"><div className="panel-heading"><div><div className="eyebrow">COMMUNITY ACTIVITY</div><h2>Incident activity</h2><p>Reports submitted over the last 7 days</p></div><div className="select-chip">Last 7 days <span>⌄</span></div></div><div className="chart-legend"><i/> Community reports <span>·</span> <small>Illustrative trend</small></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{top:12,right:8,left:-22,bottom:0}}><defs><linearGradient id="reportFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#66d8b1" stopOpacity={0.24}/><stop offset="95%" stopColor="#66d8b1" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#263247" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:'#7e8da4',fontSize:11}} dy={10}/><YAxis axisLine={false} tickLine={false} tick={{fill:'#7e8da4',fontSize:11}}/><Tooltip contentStyle={{background:'#111c2d',border:'1px solid #2a3a51',borderRadius:12,color:'#f3f7fb'}}/><Area type="monotone" dataKey="reports" stroke="#73dfbb" strokeWidth={2.5} fill="url(#reportFill)" activeDot={{r:5,fill:'#73dfbb',stroke:'#0d1726',strokeWidth:3}}/></AreaChart></ResponsiveContainer></div></section>
+      <section className="panel city-health-panel"><div className="panel-heading"><div><div className="eyebrow">NETWORK STATUS</div><h2>City pulse</h2><p>Monitoring snapshot</p></div><span className="health-indicator"><i/> Operational</span></div><div className="pulse-visual"><div className="pulse-ring ring-one"/><div className="pulse-ring ring-two"/><div className="pulse-core"><Activity size={27}/><b>LIVE</b></div></div><div className="health-list"><div><span>Community network</span><b><i/> Online</b></div><div><span>Incident reporting</span><b><i/> Available</b></div><div><span>Alert distribution</span><b><i/> Active</b></div></div><p className="health-note">Status indicates platform availability, not an assessment of real-world emergency conditions.</p></section>
+    </div>
+    <section className="recent-section"><div className="section-row"><div><div className="eyebrow">HAPPENING AROUND YOU</div><h2>Recent community reports</h2><p>Latest information shared by people across the city.</p></div><Link to="/alerts" className="text-link">View all alerts <ArrowRight size={15}/></Link></div><div className="incident-grid">{incidents.slice(0,3).map(item=><IncidentCard key={item._id} item={item}/>)}</div></section>
+    <div className="safety-note"><ShieldCheck size={17}/><div><b>Stay informed. Stay discerning.</b><span>Community-submitted information can be incomplete or unverified. Follow official emergency services for instructions and immediate assistance.</span></div><a href="https://112.gov.in/" target="_blank" rel="noreferrer">India emergency help <ArrowUpRight size={13}/></a></div>
+  </div>;
+}
