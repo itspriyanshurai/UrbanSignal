@@ -1,89 +1,198 @@
 # UrbanSignal
 
-**Real-Time Urban Intelligence & Community Safety Platform**
+### Real-Time Urban Intelligence & Community Safety Platform
 
-UrbanSignal is a community-powered incident reporting and public information platform. Residents can report local incidents, explore a live feed and map, and follow updates. Moderators and authorized responders can review reports and publish status changes.
+UrbanSignal is a community-powered urban incident reporting and intelligence platform. It helps residents report local incidents, explore reported events, monitor updates and access city-level insights. Moderators and administrators can review reports and manage platform activity.
 
-> This repository is an independent redevelopment based on the CityPulse concept shared by the original project author. See [NOTICE.md](NOTICE.md) for attribution. Do not remove or misrepresent the original author's contribution.
+> UrbanSignal is an independent redevelopment based on the CityPulse concept shared by the original project author. See [NOTICE.md](NOTICE.md) for attribution. Preserve the original author's contribution and applicable license requirements.
 
-## Current release: 0.1.0 foundation
+## Project status
 
-Implemented in this release:
-- React + TypeScript + Vite dashboard and responsive incident feed
-- Express REST API with MongoDB/Mongoose
-- Registration/login with bcrypt password hashing and JWT authentication
-- Role-aware incident creation and moderation status changes
-- Incident search, category/status filters and pagination
-- Socket.IO broadcast when an incident is created or its status changes
-- Local image upload with size/type checks
-- Seed script for clearly labelled demonstration incidents
-- Docker Compose for local MongoDB and API/web development foundations
+**Current development release: 1.0.0**
 
-Planned for subsequent releases: geospatial proximity queries, user subscriptions and notification preferences, incident clustering, official source verification workflows, S3 storage, richer analytics, end-to-end tests and AWS deployment.
+UrbanSignal is a Dockerized full-stack application with a React frontend, Express backend and MongoDB database. Core application workflows have been tested locally.
 
-## Requirements
-- Node.js 20.19+ or 22.12+
-- npm 10+
-- MongoDB 7+ (or Docker)
+## Key features
 
-## Quick start
+### Citizen experience
+- User registration and login.
+- Incident reporting and submission.
+- Incident feed with category and status information.
+- Incident map and location-based visualization.
+- Image uploads for incident reports.
+- Live updates through Socket.IO.
+- Personal report history through My Reports.
+- Notification Center with unread notifications and read-status controls.
 
-1. Copy `.env.example` to `.env` and set a unique `JWT_SECRET`.
-2. Start MongoDB with `docker compose up -d mongo` (or use a local MongoDB service).
-3. Install dependencies from the repository root:
+### Moderation and administration
+- Role-based access for citizens, moderators and administrators.
+- Incident moderation and status management.
+- Administrative dashboard.
+- User management and account controls.
+- Audit log for administrative activity.
+- CSV export functionality.
 
-   ```bash
-   npm install
-   ```
+### Urban intelligence and analytics
+- Incident Intelligence dashboard.
+- AI-assisted incident classification and severity recommendations.
+- Moderator assignment interface.
+- City-level analytics and reporting.
+- Incident queue and intelligence performance views.
 
-4. Start the API and web app:
+*AI-assisted recommendations should be reviewed by authorized people. They are not substitutes for official emergency assessments.*
 
-   ```bash
-   npm run dev
-   ```
+## Technology stack
 
-5. In a second terminal, seed sample incidents with `npm run seed --workspace backend`.
-6. Open http://localhost:5173. API health: http://localhost:5000/api/health.
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcrypt |
+| Real-time communication | Socket.IO |
+| Validation | Zod |
+| Visualization | Recharts, Leaflet |
+| File uploads | Multer |
+| Containerization | Docker, Docker Compose |
+| CI | GitHub Actions |
 
-### Seed demonstration data
+## Architecture
 
-With MongoDB running and the root `.env` configured:
-
-```bash
-npm run seed --workspace backend
+```text
+Citizens / Moderators / Admins
+              |
+              v
+      React + TypeScript
+              |
+       REST API / Socket.IO
+              |
+              v
+       Node.js + Express
+          /       \
+         v         v
+      MongoDB    Uploads
 ```
 
-The seed script creates synthetic, non-identifying incident records. It does not create a real emergency feed.
+## Run locally with Docker
 
-## Environment variables
+### Prerequisites
+- Docker Desktop with Docker Compose.
+- Git.
 
-See `.env.example`. Never commit `.env`, access tokens, database credentials or real personal information. The Vite app has sensible local API defaults; see `apps/web/.env.example` if you need to override them.
+### 1. Clone the repository
 
-## API overview
+```bash
+git clone https://github.com/itspriyanshurai/UrbanSignal-.git
+cd UrbanSignal-
+```
 
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| GET | `/api/health` | Public | Service and database status |
-| POST | `/api/auth/register` | Public | Create a citizen account |
-| POST | `/api/auth/login` | Public | Authenticate |
-| GET | `/api/auth/me` | Authenticated | Current account |
-| GET | `/api/incidents` | Public | Search/filter/paginate incidents |
-| GET | `/api/incidents/:id` | Public | Incident details |
-| POST | `/api/incidents` | Authenticated | Submit an incident |
-| PATCH | `/api/incidents/:id/status` | Moderator/admin | Moderate an incident |
+### 2. Configure environment variables
 
-All public reports are labelled community-submitted until reviewed. The application must not present an unverified report as an official warning.
+Copy the example environment file:
 
-## Roles
-- `citizen`: submit reports and view public incidents
-- `moderator`: review reports and change moderation status
-- `admin`: moderator permissions plus administrative access
+```powershell
+Copy-Item .env.example .env
+```
 
-Public registration always creates a `citizen`. Elevated accounts must be provisioned by an administrator; never expose a public role-escalation endpoint.
+Set a unique, strong `JWT_SECRET` in your local `.env` file. Configure any other required variables according to your environment.
 
-## Local moderator setup
+Never commit `.env` or publish actual credentials.
 
-Register a normal account first, then use the local operator command `npm run promote --workspace backend -- your-email@example.com moderator`. Use `admin` instead of `moderator` for the local admin role. This command requires direct database access and must not be exposed as a public endpoint.
+### 3. Start the application
 
-## Attribution and project integrity
-UrbanSignal is being developed from a shared CityPulse project/concept. Keep the original author attribution in `NOTICE.md`, preserve applicable license requirements, and describe your own work accurately in your portfolio. Check the original repository's license before reusing or redistributing any of its source files.
+```bash
+docker compose up --build -d
+```
+
+### 4. Access the application
+
+| Service | Local address |
+|---|---|
+| Web application | http://localhost:5173 |
+| Backend API | http://localhost:5000 |
+| API health check | http://localhost:5000/api/health |
+
+To view service logs:
+
+```bash
+docker compose logs -f
+```
+
+To stop the application without deleting persistent database volumes:
+
+```bash
+docker compose down
+```
+
+## Repository structure
+
+```text
+UrbanSignal-/
+├── .github/
+│   └── workflows/
+├── apps/
+│   └── web/
+│       ├── src/
+│       │   ├── components/
+│       │   ├── lib/
+│       │   └── pages/
+│       └── Dockerfile
+├── backend/
+│   ├── scripts/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── utils/
+│   └── Dockerfile
+├── docs/
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+├── NOTICE.md
+└── README.md
+```
+
+## Security considerations
+
+- Keep secrets and credentials in environment variables.
+- Do not commit `.env` files, private keys or database credentials.
+- Use role-based authorization for privileged operations.
+- Treat community-submitted reports as unverified until reviewed.
+- Configure HTTPS and production database access controls before public deployment.
+- Review file upload validation and API security before production use.
+
+## Testing and CI
+
+The repository includes backend tests, frontend tests and a GitHub Actions workflow.
+
+Run the available tests using the scripts defined in the respective `package.json` files. Successful local builds do not by themselves establish production readiness; CI results should be verified separately.
+
+## Deployment roadmap
+
+The following are planned production-readiness tasks, not claims of completed integrations:
+
+- AWS EC2 application hosting.
+- Nginx reverse proxy and HTTPS.
+- Managed MongoDB deployment.
+- AWS S3-backed image storage.
+- Production monitoring, logging and backup strategy.
+- External AI and notification-provider configuration, where required.
+
+## Project attribution
+
+UrbanSignal builds on a shared CityPulse concept. See [NOTICE.md](NOTICE.md) for the original project attribution and applicable reuse requirements.
+
+## Developer
+
+**Priyanshu Rai**
+
+B.Sc. Computer Science — Cloud Computing
+
+GitHub: [@itspriyanshurai](https://github.com/itspriyanshurai)
+
+---
+
+UrbanSignal — Making urban incidents more visible, organized and actionable.
