@@ -1,8 +1,22 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
+let connectionPromise;
+
 export async function connectDatabase() {
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
-  console.log(`MongoDB connected: ${mongoose.connection.name}`);
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+
+  if (!connectionPromise || mongoose.connection.readyState === 0) {
+    mongoose.set('strictQuery', true);
+    connectionPromise = mongoose.connect(env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 8000,
+      maxPoolSize: 10,
+      minPoolSize: 0
+    }).catch(error => {
+      connectionPromise = undefined;
+      throw error;
+    });
+  }
+
+  return connectionPromise;
 }
