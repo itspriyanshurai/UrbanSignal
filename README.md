@@ -170,16 +170,27 @@ The repository includes backend tests, frontend tests and a GitHub Actions workf
 
 Run the available tests using the scripts defined in the respective `package.json` files. Successful local builds do not by themselves establish production readiness; CI results should be verified separately.
 
-## Deployment roadmap
+## Vercel deployment
 
-The following are planned production-readiness tasks, not claims of completed integrations:
+UrbanSignal is configured for deployment as a single Vercel-hosted application:
 
-- AWS EC2 application hosting.
-- Nginx reverse proxy and HTTPS.
-- Managed MongoDB deployment.
-- AWS S3-backed image storage.
-- Production monitoring, logging and backup strategy.
-- External AI and notification-provider configuration, where required.
+- **Frontend:** React + Vite static build served by Vercel.
+- **API:** Express routes exposed through a Vercel Function under `/api/*`.
+- **Database:** MongoDB Atlas (managed database; configured separately from Vercel).
+- **Incident photos:** Vercel Blob, using browser-to-Blob uploads so image bytes do not pass through the API Function.
+- **Updates:** the production client refreshes query data periodically; the local Docker setup continues to use Socket.IO.
+
+The Vercel project requires the following server-side environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB Atlas connection string for the `urbansignal` database |
+| `JWT_SECRET` | Strong random secret used to sign authentication tokens |
+| `BLOB_READ_WRITE_TOKEN` | Created by the connected Vercel Blob store |
+
+Optional AI and email-provider variables are documented in `.env.example`. Add credentials through Vercel project environment settings; never commit them to the repository.
+
+The deployment source is currently maintained on the `vercel-deployment` branch while the original `main` branch remains unchanged. A successful frontend build does not, by itself, mean database-backed workflows are production-ready: Atlas network access, credentials, authentication, image uploads and report flows must all be verified against the deployed environment.
 
 ## Project attribution
 
