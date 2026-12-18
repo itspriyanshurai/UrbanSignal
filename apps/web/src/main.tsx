@@ -6,7 +6,7 @@ import App from './App';
 import './styles.css';
 import 'leaflet/dist/leaflet.css';
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: false } } });
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: false, refetchInterval: import.meta.env.PROD ? 15_000 : false, refetchIntervalInBackground: false } } });
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><QueryClientProvider client={queryClient}><BrowserRouter><App /></BrowserRouter></QueryClientProvider></React.StrictMode>
 );
