@@ -30,6 +30,13 @@ const upload = multer({
   }
 });
 
+// Blob calls this endpoint again after an upload completes. That callback is
+// authenticated by the Blob SDK signature, not by a citizen's JWT.
+function authenticateClientUpload(req, res, next) {
+  if (req.body?.type === 'blob.upload-completed') return next();
+  return authenticate(req, res, next);
+}
+
 const isAllowedBlobUrl = value => {
   try {
     const url = new URL(value);
@@ -39,7 +46,7 @@ const isAllowedBlobUrl = value => {
   }
 };
 
-router.post('/upload-token', authenticate, asyncHandler(async (req, res) => {
+router.post('/upload-token', authenticateClientUpload, asyncHandler(async (req, res) => {
   if (!env.BLOB_READ_WRITE_TOKEN) {
     return res.status(503).json({ success: false, message: 'Image storage is not configured yet.' });
   }
@@ -72,7 +79,7 @@ router.post('/upload-token', authenticate, asyncHandler(async (req, res) => {
         if (!uploadOwner || !isAllowedBlobUrl(blob.url)) {
           throw new Error('Uploaded image could not be verified.');
         }
-      })
+      }
     });
     res.status(200).json(response);
   } catch (error) {
