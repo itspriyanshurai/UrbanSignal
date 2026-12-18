@@ -2,7 +2,10 @@
   "name": "urbansignal",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["apps/web", "backend"],
+  "workspaces": [
+    "apps/web",
+    "backend"
+  ],
   "scripts": {
     "dev": "concurrently -n API,WEB -c cyan,magenta \"npm run dev --workspace backend\" \"npm run dev --workspace apps/web\"",
     "build": "npm run build --workspace apps/web",
@@ -14,5 +17,6 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
-  }
+  },
+  "type": "module"
 }
