@@ -34,6 +34,13 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 if (env.NODE_ENV !== 'test') app.use(morgan('dev'));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }));
 
+app.get('/api/health', (_req, res) => res.json({
+  success: true,
+  service: 'UrbanSignal API',
+  status: 'ok',
+  timestamp: new Date().toISOString()
+}));
+
 // Vercel Functions are stateless; persistent uploads are handled by Vercel Blob.
 // Local Docker development retains the existing disk-backed /uploads route.
 if (!process.env.VERCEL) {
@@ -49,12 +56,6 @@ app.use(async (_req, _res, next) => {
   }
 });
 
-app.get('/api/health', (_req, res) => res.json({
-  success: true,
-  service: 'UrbanSignal API',
-  status: 'ok',
-  timestamp: new Date().toISOString()
-}));
 app.use('/api/auth', authRoutes);
 app.use('/api/incidents', incidentRoutes);
 app.use('/api/admin', adminRoutes);
