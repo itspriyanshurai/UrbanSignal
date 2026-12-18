@@ -4,6 +4,7 @@ import { env } from './env.js';
 let connectionPromise;
 
 export async function connectDatabase() {
+  if (!env.MONGODB_URI) throw new Error('MONGODB_URI is not configured for this deployment.');
   if (mongoose.connection.readyState === 1) return mongoose.connection;
 
   if (!connectionPromise || mongoose.connection.readyState === 0) {
