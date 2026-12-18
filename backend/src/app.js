@@ -47,7 +47,13 @@ if (!process.env.VERCEL) {
   app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR), { maxAge: '1h', immutable: false }));
 }
 
-app.use(async (_req, _res, next) => {
+app.use(async (_req, res, next) => {
+  if (!env.MONGODB_URI) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database is not configured for this deployment.'
+    });
+  }
   try {
     await connectDatabase();
     next();
