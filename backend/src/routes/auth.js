@@ -12,7 +12,10 @@ const router = Router();
 const registerSchema = z.object({ name: z.string().trim().min(2).max(80), email: z.string().email().max(160), password: z.string().min(10).max(72), homeCity: z.string().trim().min(2).max(80).optional() });
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
 const issue = (res, parsed) => res.status(400).json({ success: false, message: 'Please check the submitted fields.', errors: parsed.error.flatten().fieldErrors });
-const makeToken = user => jwt.sign({ sub: user.id, role: user.role }, env.JWT_SECRET, { expiresIn: env.JWT_EXPIRES_IN });
+const makeToken = user => {
+  if (!env.JWT_SECRET) throw Object.assign(new Error('Authentication is not configured.'), { statusCode: 503 });
+  return jwt.sign({ sub: user.id, role: user.role }, env.JWT_SECRET, { expiresIn: env.JWT_EXPIRES_IN });
+};
 
 router.post('/register', authLimiter, asyncHandler(async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);

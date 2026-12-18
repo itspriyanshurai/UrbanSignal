@@ -67,6 +67,9 @@ export default function App() {
     api.get('/auth/me').then(r=>setUser(r.data.user)).catch(()=>localStorage.removeItem('urbansignal_token')).finally(()=>setReady(true));
   }, []);
   useEffect(() => {
+    // Keep Socket.IO for the local Docker server. Vercel production uses
+    // short polling so updates remain reliable across independent function instances.
+    if (!import.meta.env.DEV) return;
     socket.auth = { token: localStorage.getItem('urbansignal_token') || undefined };
     socket.connect();
     socket.on('notification:new', () => { queryClient.invalidateQueries({queryKey:['notifications']}); });
