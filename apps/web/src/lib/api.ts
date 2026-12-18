@@ -6,4 +6,4 @@ api.interceptors.request.use(config => {
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
-export const mediaUrl = (path?: string) => !path ? '' : /^https?:\\/\\//i.test(path) ? path : `${(import.meta.env.VITE_SERVER_URL || (import.meta.env.DEV ? 'http://localhost:5000' : ''))}${path}`;
+export const mediaUrl = (path?: string) => !path ? '' : (path.startsWith('http://') || path.startsWith('https://')) ? path : `${(import.meta.env.VITE_SERVER_URL || (import.meta.env.DEV ? 'http://localhost:5000' : ''))}${path}`;
