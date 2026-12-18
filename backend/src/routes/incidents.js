@@ -46,9 +46,21 @@ router.post('/upload-token', authenticate, asyncHandler(async (req, res) => {
 
   const { handleUpload } = await import('@vercel/blob/client');
   try {
+    const host = req.get('x-forwarded-host') || req.get('host') || 'localhost';
+    const protocol = req.get('x-forwarded-proto') || req.protocol || 'https';
+    const headers = new Headers();
+    for (const name of ['origin', 'content-type', 'user-agent', 'x-forwarded-host', 'x-forwarded-proto']) {
+      const value = req.get(name);
+      if (value) headers.set(name, value);
+    }
+    const uploadRequest = new Request(new URL(req.originalUrl, `${protocol}://${host}`), {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(req.body)
+    });
     const response = await handleUpload({
       body: req.body,
-      request: req,
+      request: uploadRequest,
       onBeforeGenerateToken: async () => ({
         allowedContentTypes: ['image/jpeg', 'image/png', 'image/webp'],
         maximumSizeInBytes: 5 * 1024 * 1024,
