@@ -56,9 +56,10 @@ router.post('/upload-token', authenticateClientUpload, asyncHandler(async (req, 
     const host = req.get('x-forwarded-host') || req.get('host') || 'localhost';
     const protocol = req.get('x-forwarded-proto') || req.protocol || 'https';
     const requestHeaders = new Headers();
-    for (const name of ['origin', 'content-type', 'user-agent']) {
-      const value = req.get(name);
-      if (value) requestHeaders.set(name, value);
+    for (const [name, rawValue] of Object.entries(req.headers)) {
+      if (rawValue === undefined) continue;
+      const values = Array.isArray(rawValue) ? rawValue : [rawValue];
+      for (const value of values) requestHeaders.append(name, String(value));
     }
     const uploadRequest = new Request(new URL(req.originalUrl, `${protocol}://${host}`), {
       method: 'POST',
