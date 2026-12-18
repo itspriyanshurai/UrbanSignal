@@ -48,14 +48,14 @@ router.post('/upload-token', authenticate, asyncHandler(async (req, res) => {
   try {
     const host = req.get('x-forwarded-host') || req.get('host') || 'localhost';
     const protocol = req.get('x-forwarded-proto') || req.protocol || 'https';
-    const headers = new Headers();
-    for (const name of ['origin', 'content-type', 'user-agent', 'x-forwarded-host', 'x-forwarded-proto']) {
+    const requestHeaders = new Headers();
+    for (const name of ['origin', 'content-type', 'user-agent']) {
       const value = req.get(name);
-      if (value) headers.set(name, value);
+      if (value) requestHeaders.set(name, value);
     }
     const uploadRequest = new Request(new URL(req.originalUrl, `${protocol}://${host}`), {
       method: 'POST',
-      headers,
+      headers: requestHeaders,
       body: JSON.stringify(req.body)
     });
     const response = await handleUpload({
@@ -66,6 +66,12 @@ router.post('/upload-token', authenticate, asyncHandler(async (req, res) => {
         maximumSizeInBytes: 5 * 1024 * 1024,
         addRandomSuffix: true,
         tokenPayload: JSON.stringify({ userId: String(req.user._id) })
+      }),
+      onUploadCompleted: async ({ blob, tokenPayload }) => {
+        const uploadOwner = JSON.parse(tokenPayload || '{}').userId;
+        if (!uploadOwner || !isAllowedBlobUrl(blob.url)) {
+          throw new Error('Uploaded image could not be verified.');
+        }
       })
     });
     res.status(200).json(response);
@@ -81,8 +87,8 @@ const createSchema = z.object({
   severity: z.enum(['low', 'moderate', 'high', 'critical']).default('moderate'),
   locationLabel: z.string().trim().min(3).max(180),
   city: z.string().trim().min(2).max(80),
-  longitude: z.coerce.number().min(-180).max(180).optional(),
-  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.preprocess(value => value === '' || value == null ? undefined : value, z.coerce.number().min(-180).max(180).optional()),
+  latitude: z.preprocess(value => value === '' || value == null ? undefined : value, z.coerce.number().min(-90).max(90).optional()),
   imageUrl: z.string().url().max(2048).refine(isAllowedBlobUrl, 'Image must be stored in UrbanSignal Vercel Blob storage.').optional()
 });
 
